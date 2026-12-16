@@ -98,7 +98,7 @@ function createEngine(random=Math.random,best=0) {
     if(game.state==="escape"){
       if(d.elapsed>=d.limit){finish(true,15,"Clean getaway");return;}
       d.y=clamp(d.y+delta/4+((k.down?1:0)-(k.up?1:0))*4*frames,-14,176);
-      if(d.elapsed>1.33){for(const car of d.cars){car.x-=10*frames;if(d.y+35>car.y+5&&d.y+5<car.y+45&&10+42>car.x+4&&10<car.x+90){finish(false,Math.floor(d.elapsed),"Crashed");return;}}if(d.cars.every(c=>c.x< -100))d.cars=wave();}
+      if(d.elapsed>1.33){for(const car of d.cars){car.x-=10*frames;if(d.y+48>car.y&&d.y<car.y+24&&10+43>car.x&&10<car.x+110){finish(false,Math.floor(d.elapsed),"Crashed");return;}}if(d.cars.every(c=>c.x< -100))d.cars=wave();}
       return;
     }
     if(d.elapsed>=d.limit){finish(false,0,"Time ran out");return;}
@@ -157,8 +157,14 @@ function browserMain(){
   function stopMusic(){if(audio.songBus){audio.songBus.disconnect();audio.songBus=null;}audio.music=-1;audio.events=[];}
   function playMusic(index){
     if(!audio.ac||audio.music===index)return;stopMusic();if(index<0)return;
-    const configs=[["bass/walking","drums/swing"],["bass/hopping","drums/house","melodies/lead"],["bass/hopping","drums/house","tidbits/skank","tidbits/camel_slide"],["bass/walking","drums/swing","tidbits/skank"]];
-    const unit=60/(index===3?87.5:175)/48;audio.events=configs[index].flatMap(track=>(MUSIC[track]||[]).map(([step,n,len,v])=>({t:(step-1)*unit,n,len:len*unit,v,track}))).sort((a,b)=>a.t-b.t);
+    const configs=[["bass/walking","drums/swing"],["bass/hopping","drums/house","melodies/lead"],["bass/hopping","drums/house","tidbits/skank","tidbits/camel_slide"],["drums/swing","melodies/lead"]];
+    const unit=1/(index===3?87.5:175);audio.events=configs[index].flatMap(track=>{
+      let notes=(MUSIC[track]||[]).map(e=>[...e]);
+      if(index===2&&track==="tidbits/camel_slide")notes=notes.filter(e=>e[0]<1536);
+      if(index===2&&track==="tidbits/skank")notes=notes.map(([s,...e])=>[s+1536,...e]);
+      if(index===3&&track==="melodies/lead")notes=[...notes,...notes.map(([s,...e])=>[s+3072,...e])];
+      return notes.map(([step,n,len,v])=>({t:(step-1)*unit,n,len:len*unit,v,track}));
+    }).sort((a,b)=>a.t-b.t);
     if(!audio.events.length)return;audio.music=index;audio.duration=Math.max(...audio.events.map(e=>e.t+e.len));audio.cursor=0;audio.base=audio.ac.currentTime+.04;audio.songBus=audio.ac.createGain();audio.songBus.gain.value=.30;audio.songBus.connect(audio.master);
   }
   function tickMusic(){
@@ -168,7 +174,7 @@ function browserMain(){
     while(audio.cursor<audio.events.length&&audio.base+audio.events[audio.cursor].t<now+.14){
       const e=audio.events[audio.cursor++], t=Math.max(now,audio.base+e.t), bus=audio.songBus;
       if(e.track.startsWith("drums")){if([35,36,41].includes(e.n))tone(105,t,.12,.19*e.v,"sine",bus,42);else noise(t,([46,48,51].includes(e.n)?.13:.055),.11*e.v,bus,[46,48,51].includes(e.n)?7400:2300);}
-      else {const bass=e.track.startsWith("bass"), f=440*2**((e.n-69+13)/22)*(bass?.5:1);tone(f,t,Math.min(1.2,Math.max(.045,e.len*.8)),e.v*(bass?.16:.075),bass?"triangle":"sine",bus);}
+      else {const bass=e.track.startsWith("bass")||audio.music===3&&e.track==="melodies/lead", octave=audio.music===3&&e.track==="melodies/lead"?-24:["melodies/lead","tidbits/camel_slide"].includes(e.track)?12:0, midi=e.n*12/22+13+octave, f=440*2**((midi-69)/12);tone(f,t,Math.min(1.2,Math.max(.045,e.len*.8)),e.v*(bass?.16:.075),bass?"triangle":"sine",bus);}
     }
     if(audio.cursor>=audio.events.length&&now+.14>=audio.base+audio.duration){audio.base+=audio.duration;audio.cursor=0;}
   }
@@ -220,11 +226,20 @@ function browserMain(){
     else if(s==="safe"){const moving=held.cw||held.ccw||pointer!==null;image("safe_game/safe_game_hand"+(d.dir>0?"c":"cc")+(moving?"2":""));image("safe_game/"+(d.dir>0?"c":"cc"));if(d.inSpot){image("safe_game/"+d.dpad,255,157);image("safe_game/"+d.face,340,170);panel(`HOLD ${d.dpad.toUpperCase()} + TAP ${d.face.toUpperCase()}`,219);}else panel(d.dir>0?"TURN CLOCKWISE →":"← TURN COUNTERCLOCKWISE",219);text(`${d.cracks}/3`,20,16,15,"left","#fff");timer(d);}
     else if(s==="escape"){image("escape_game/road_game_f"+(Math.floor(d.elapsed*15)%4+1));if(d.elapsed>1.33)for(const car of d.cars){if(!image("escape_game/road_game_car",car.x,car.y))rect(car.x,car.y,90,45);}if(!image("escape_game/road_game_player",10,d.y))rect(10,d.y,42,35);timer(d);}
     else if(s==="result"){
-      if(d.name==="glass"&&!d.ok&&d.reason!=="Time ran out")image("glass_game/glass_game_fail");if(d.name==="safe"&&d.ok)image("safe_game/safe_game_win");
+      if(d.name==="glass"&&!d.ok&&d.reason!=="Time ran out")image("glass_game/glass_game_fail");if(d.name==="safe"&&d.ok)image("safe_game/safe_game_win");if(d.name==="rappel"&&!d.ok){image("rappel_game/rappel_game");image("rappel_game/rappel_game_player_lose",260,205);}
       rect(45,70,310,110,"#e6e6ce");ctx.strokeStyle="#111";ctx.strokeRect(45,70,310,110);text(d.ok?"SUCCESS":"FAILED",200,89,22);text(d.reason,200,119,14);text(`+${d.points} POINTS   TOTAL ${game.score}`,200,148,14);text("CONTINUING…",200,168,10);
     }else if(s==="success"||s==="failure"){text(s==="success"?"LEVEL 1 COMPLETE!":"LEVEL 1 FAILED",200,34,22);text(`SCORE ${game.score}    BEST ${game.best}`,200,61,16);game.results.slice(-5).forEach((r,i)=>text(`${r.name.toUpperCase()}  ${r.points}`,200,87+i*21,13));panel("A TO PLAY AGAIN",215);}
     $("stage").textContent=(game.stages[game.stage]?.[0]==="card"?"Briefing":game.stages[game.stage]?.[1]&&typeof game.stages[game.stage][1]==="string"?game.stages[game.stage][1]:s).toString().split("\n")[0];
     $("score").textContent=String(game.score).padStart(3,"0");$("best").textContent=String(game.best).padStart(3,"0");$("arm").style.transform=`rotate(${game.angle}deg)`;$("degrees").textContent=`${Math.round(game.angle)%360}°`;
+  }
+  let lastFeedback=0, lastSafeSpot=false;
+  function feedback(now){
+    if(!audio.ac||audio.ac.state!=="running")return;
+    const d=game.data,s=game.state,t=audio.ac.currentTime;
+    if(s==="safe"){if(d.inSpot&&!lastSafeSpot)sfx("click");lastSafeSpot=!!d.inSpot;}else lastSafeSpot=false;
+    if(now-lastFeedback<110)return;
+    if(s==="glass"&&Math.abs(d.previous)>.1){noise(t,.10,Math.min(.06,Math.abs(d.previous)*.015),audio.master,1800+Math.abs(d.previous)*120);lastFeedback=now;}
+    else if(s==="radar"){const phase=mod(d.phase+(d.amp<0?180:0),360), distance=Math.min(phase,360-phase)/180;noise(t,.10,.045*distance+.008,audio.master,1000+distance*5000);tone(600,t,.10,.022*(1-distance),"sine");lastFeedback=now;}
   }
   let previous=performance.now(),accumulator=0;const step=1/60;
   function loop(now){
@@ -233,7 +248,7 @@ function browserMain(){
         while(count--){let extra=((held.cw?1:0)-(held.ccw?1:0))*180*step;update(step,{held,pressed,delta:distributed+extra});for(const k of Object.keys(pressed))delete pressed[k];accumulator-=step;}
       }
       for(const e of game.events.splice(0)){if(e.type==="save"){try{localStorage.setItem("bank-heist-best-v1",String(e.value));}catch{}}if(e.type==="sfx")sfx(e.value);}
-      syncMusic();tickMusic();
+      syncMusic();tickMusic();feedback(now);
     }else accumulator=0;
     draw();requestAnimationFrame(loop);
   }
