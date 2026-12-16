@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Bank Heist — Web Edition</title><style>*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;background:#161917;color:#eee;font:15px system-ui,sans-serif;min-height:100vh;display:grid;place-items:center;padding:22px}main{width:min(980px,100%)}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;gap:12px}h1{font-size:clamp(21px,4vw,30px);letter-spacing:.09em;margin:0}small,.sub{color:#adb4a8;font-size:12px}button{font:inherit;color:inherit;cursor:pointer;border:1px solid #4a524b;background:#303632;border-radius:9px;padding:10px 14px;touch-action:none}button:active{background:#697064}button:focus-visible,[tabindex]:focus-visible{outline:3px solid #fff;outline-offset:4px}.console{background:#d9be63;color:#22251f;border:1px solid #f6db86;border-radius:24px;padding:18px;box-shadow:0 16px 40px #0005}.layout{display:grid;grid-template-columns:minmax(0,1fr) 182px;gap:20px;align-items:center}.bezel{background:#272b26;padding:10px;border-radius:12px;box-shadow:inset 0 1px 5px #0008}canvas{width:100%;display:block;aspect-ratio:5/3;image-rendering:pixelated;background:#e6e6ce;border-radius:3px}.stats{display:flex;gap:16px;justify-content:space-between;align-items:center;padding:12px 2px 2px;font:700 12px monospace;text-transform:uppercase}.stats b{font-size:16px}.stats span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:55%}.side{text-align:center}.crank{width:160px;height:160px;position:relative;margin:12px auto 4px;touch-action:none;user-select:none;cursor:grab;border-radius:50%;background:#e9d282;border:2px solid #5f5637;box-shadow:inset 0 0 0 9px #d6b95a,inset 0 0 0 11px #8e7940}.crank.dragging{cursor:grabbing}.ticks{position:absolute;inset:15px;border:2px dashed #81713f;border-radius:50%;pointer-events:none}.arm{position:absolute;inset:0;transform-origin:center;pointer-events:none}.shaft{position:absolute;top:19px;left:calc(50% - 8px);width:16px;height:64px;border-radius:8px;background:#454b45;box-shadow:2px 2px 2px #0004}.knob{position:absolute;top:9px;left:calc(50% - 15px);width:30px;height:30px;background:#f5f3e8;border:3px solid #333;border-radius:50%;box-shadow:0 3px 4px #0005}.hub{position:absolute;left:calc(50% - 12px);top:calc(50% - 12px);width:24px;height:24px;border-radius:50%;background:#343b34;border:3px solid #60675f;pointer-events:none}.dialtitle{font-weight:800;letter-spacing:.13em;font-size:13px}.deg{font:700 16px monospace}.hint{font-size:12px;line-height:1.5}.controls{display:flex;justify-content:space-between;align-items:center;margin-top:18px;gap:15px}.dpad{display:grid;grid-template-columns:repeat(3,47px);grid-template-rows:repeat(3,39px);gap:3px}.dpad button,.face button{background:#343b34;color:white;border-color:#1f241f;font-weight:800;padding:0;font-size:18px;box-shadow:0 3px 0 #181d18}.dpad [data-key=up]{grid-column:2}.dpad [data-key=left]{grid-column:1;grid-row:2}.dpad [data-key=right]{grid-column:3;grid-row:2}.dpad [data-key=down]{grid-column:2;grid-row:3}.face{display:flex;gap:13px}.face button{width:60px;height:60px;border-radius:50%}.notes{font-size:13px;line-height:1.6;color:#adb4a8;margin:15px 0 0}.status{font:11px monospace;letter-spacing:.03em}@media(max-width:650px){body{padding:10px}.console{padding:10px;border-radius:16px}.layout{grid-template-columns:1fr;gap:8px}.side{display:grid;grid-template-columns:1fr 118px 1fr;align-items:center}.crank{width:112px;height:112px;margin:0}.shaft{top:12px;height:45px}.knob{top:4px}.ticks{inset:12px}.controls{margin-top:8px}.dpad{grid-template-columns:repeat(3,39px);grid-template-rows:repeat(3,32px)}.face button{width:53px;height:53px}.hint{font-size:11px}.stats{gap:8px}.stats b{font-size:13px}}</style></head><body><main><header><div><h1>BANK HEIST</h1><small>MOONBEAM GAMES / WEB EDITION</small></div><button id="mute" type="button">Sound on</button></header><section class="console" aria-label="Bank Heist virtual console"><div class="layout"><div><div class="bezel"><canvas id="screen" width="400" height="240" aria-label="Game display">Canvas is required.</canvas></div><div class="stats"><span id="stage">Credits</span><span>Score <b id="score">000</b></span><span>Best <b id="best">000</b></span></div></div><div class="side"><div class="dialtitle">CRANK</div><div id="crank" class="crank" tabindex="0" role="group" aria-label="Click and drag around the crank to rotate; left and right arrows when focused"><div class="ticks"></div><div id="arm" class="arm"><div class="shaft"></div><div class="knob"></div></div><div class="hub"></div></div><div><div id="degrees" class="deg">0°</div><div class="hint">Click + drag in a circle<br>Q / E also rotate</div></div></div></div><div class="controls"><div class="dpad" aria-label="Directional pad"><button data-key="up" aria-label="Up">↑</button><button data-key="left" aria-label="Left">←</button><button data-key="right" aria-label="Right">→</button><button data-key="down" aria-label="Down">↓</button></div><div class="hint">Arrow keys / WASD<br>Z or Space = A<br>X = B</div><div class="face"><button data-key="b" aria-label="B">B</button><button data-key="a" aria-label="A">A</button></div></div></section><p class="notes"><span id="assetstatus" class="status">Loading original art…</span><br>Use your mouse or touch to turn the crank. Hold directional controls while tapping A/B for the safe. Scores are saved locally in this browser.</p></main><script>const MUSIC={"bass/walking":[[1,51,48,0.76],[49,35,48,0.76],[97,42,48,0.76],[145,44,48,0.76],[193,48,48,0.76],[241,38,48,0.76],[289,42,48,0.76],[337,44,48,0.76],[385,33,48,0.76],[753,42,16,0.76],[769,43,48,0.76],[817,44,48,0.76],[865,46,48,0.76],[913,47,48,0.76],[961,49,48,0.76],[1009,50,48,0.76],[1057,52,32,0.76],[1089,39,16,0.76],[1105,42,32,0.76],[1137,44,16,0.76],[1153,46,48,0.76],[1537,46,48,0.76],[1585,52,48,0.76],[1633,36,32,0.76],[1665,39,32,0.76],[1713,43,16,0.76],[1729,55,32,0.76],[1761,59,16,0.76],[1777,46,32,0.76],[1825,37,32,0.76],[1873,39,32,0.76],[1905,37,64,0.76],[2289,38,16,0.76],[2305,39,32,0.76],[2337,37,64,0.76],[2401,35,48,0.76],[2449,34,48,0.76],[2497,45,48,0.76],[2545,43,32,0.76],[2577,42,16,0.76],[2593,41,48,0.76],[2641,40,32,0.76],[2673,49,16,0.76],[2689,51,48,0.76],[2737,49,48,0.76],[2785,47,32,0.76],[2833,46,16,0.76],[2849,50,16,0.76],[2865,54,16,0.76],[2881,57,32,0.76],[2913,56,16,0.76],[2929,55,32,0.76],[2961,53,64,0.76],[3025,52,48,0.76],[3073,51,48,0.76],[3121,57,48,0.76],[3169,42,48,0.76],[3249,46,16,0.76],[3265,47,32,0.76],[3297,46,48,0.76],[3345,45,16,0.76],[3361,44,32,0.76],[3409,33,48,0.76],[3825,42,16,0.76],[3841,56,48,0.76],[3889,43,32,0.76],[3921,46,64,0.76],[3985,47,32,0.76],[4017,56,16,0.76],[4033,57,32,0.76],[4065,46,16,0.76],[4081,45,40,0.76],[4122,58,11,0.76],[4129,59,16,0.76],[4177,44,48,0.76],[4225,46,48,0.76],[4609,46,48,0.76],[4657,52,32,0.76],[4689,36,32,0.76],[4753,39,32,0.76],[4785,43,16,0.76],[4801,55,32,0.76],[4833,59,16,0.76],[4849,46,32,0.76],[4881,37,64,0.76],[4945,39,48,0.76],[4993,37,48,0.76],[5377,39,48,0.76],[5425,44,32,0.76],[5457,43,16,0.76],[5473,48,48,0.76],[5521,33,48,0.76],[5569,39,32,0.76],[5601,45,32,0.76],[5649,48,64,0.76],[5761,49,48,0.76],[5809,40,48,0.76],[5857,46,48,0.76],[5905,34,47,0.76],[5953,36,32,0.76],[5985,40,16,0.76],[6001,46,32,0.76],[6033,49,16,0.76],[6097,50,48,0.76]],"bass/hopping":[[1,51,48,0.62],[97,42,48,0.62],[193,47,48,0.62],[272,42,17,0.62],[289,44,48,0.62],[337,35,48,0.62],[385,33,48,0.62],[457,33,48,0.62],[529,33,48,0.62],[769,42,48,0.62],[865,44,48,0.62],[961,49,48,0.62],[1088,51,17,0.62],[1105,55,48,0.62],[1153,57,24,0.62],[1225,57,24,0.62],[1297,57,48,0.62],[1376,57,17,0.62],[1393,60,48,0.62],[1441,57,48,0.62],[1489,55,48,0.62],[1537,51,48,0.62],[1633,42,48,0.62],[1729,47,48,0.62],[1808,42,17,0.62],[1825,44,48,0.62],[1873,34,48,0.62],[1921,33,48,0.62],[1993,33,48,0.62],[2065,33,48,0.62],[2305,42,48,0.62],[2401,34,48,0.62],[2497,33,48,0.62],[2593,34,31,0.62],[2624,42,17,0.62],[2641,49,31,0.62],[2672,55,17,0.62],[2689,51,24,0.62],[2761,51,24,0.62],[2833,51,31,0.62],[2864,47,17,0.62],[2881,51,48,0.62],[2929,47,48,0.62],[2977,44,48,0.62],[3025,42,48,0.62]],"drums/swing":[[1,41,16,0.5],[1,51,32,0.5],[33,37,16,0.5],[33,51,16,0.5],[49,51,32,0.5],[81,37,16,0.5],[81,51,16,0.5],[97,51,32,0.5],[129,41,16,0.5],[129,51,16,0.5],[145,41,16,0.5],[145,51,32,0.5],[177,51,16,0.5],[193,41,16,0.5],[193,51,32,0.5],[225,40,16,0.5],[225,51,16,0.5],[241,51,32,0.5],[273,40,16,0.5],[273,51,16,0.5],[289,51,32,0.5],[321,40,16,0.5],[321,51,16,0.5],[337,40,16,0.5],[337,51,32,0.5],[369,51,16,0.5],[385,41,16,0.5],[385,51,32,0.5],[417,40,16,0.5],[417,51,16,0.5],[433,51,32,0.5],[465,41,16,0.5],[465,51,16,0.5],[481,51,32,0.5],[513,40,16,0.5],[513,51,16,0.5],[529,40,16,0.5],[529,51,32,0.5],[561,40,16,0.5],[561,51,16,0.5],[577,41,16,0.5],[577,51,32,0.5],[609,40,16,0.5],[609,51,16,0.5],[625,40,16,0.5],[625,51,32,0.5],[641,40,16,0.5],[657,40,16,0.5],[657,51,16,0.5],[673,51,32,0.5],[703,40,16,0.5],[705,51,16,0.5],[721,40,16,0.5],[721,51,32,0.5],[753,41,16,0.5],[753,51,16,0.5],[769,41,16,0.5],[769,51,32,0.5],[801,37,16,0.5],[801,51,16,0.5],[817,41,16,0.5],[817,51,32,0.5],[849,37,16,0.5],[849,51,16,0.5],[865,41,16,0.5],[865,51,32,0.5],[897,41,16,0.5],[897,51,16,0.5],[913,41,16,0.5],[913,51,32,0.5],[945,51,16,0.5],[961,41,16,0.5],[961,51,32,0.5],[993,40,16,0.5],[993,51,16,0.5],[1009,51,32,0.5],[1038,40,16,0.5],[1041,51,16,0.5],[1057,41,16,0.5],[1057,51,32,0.5],[1089,40,16,0.5],[1089,51,16,0.5],[1105,40,16,0.5],[1105,51,32,0.5],[1137,51,16,0.5],[1153,41,16,0.5],[1153,51,32,0.5],[1185,40,16,0.5],[1185,51,16,0.5],[1201,51,32,0.5],[1233,41,16,0.5],[1233,51,16,0.5],[1249,41,16,0.5],[1249,51,32,0.5],[1281,40,16,0.5],[1281,51,16,0.5],[1297,51,32,0.5],[1329,40,16,0.5],[1329,51,16,0.5],[1345,41,16,0.5],[1345,51,32,0.5],[1377,40,16,0.5],[1377,51,16,0.5],[1393,51,32,0.5],[1425,40,16,0.5],[1425,51,16,0.5],[1441,38,16,0.5],[1441,46,16,0.5],[1441,51,32,0.5],[1471,37,16,0.5],[1473,51,16,0.5],[1489,37,16,0.5],[1489,51,32,0.5],[1521,37,16,0.5],[1521,51,16,0.5],[1537,41,16,0.5],[1537,51,32,0.5],[1569,37,16,0.5],[1569,51,16,0.5],[1585,41,16,0.5],[1585,51,32,0.5],[1617,37,16,0.5],[1617,51,16,0.5],[1633,41,16,0.5],[1633,51,32,0.5],[1665,41,16,0.5],[1665,51,16,0.5],[1681,41,16,0.5],[1681,51,32,0.5],[1713,40,16,0.5],[1713,51,16,0.5],[1729,41,16,0.5],[1729,51,32,0.5],[1761,41,16,0.5],[1761,51,16,0.5],[1777,40,16,0.5],[1777,51,32,0.5],[1809,40,16,0.5],[1809,51,16,0.5],[1825,41,16,0.5],[1825,51,32,0.5],[1857,40,16,0.5],[1857,51,16,0.5],[1873,40,16,0.5],[1873,51,32,0.5],[1905,51,16,0.5],[1921,41,16,0.5],[1921,51,32,0.5],[1953,40,16,0.5],[1953,51,16,0.5],[1969,40,16,0.5],[1969,51,32,0.5],[2001,40,16,0.5],[2001,51,16,0.5],[2017,40,16,0.5],[2017,51,32,0.5],[2049,41,16,0.5],[2049,51,16,0.5],[2065,40,16,0.5],[2065,51,32,0.5],[2081,40,16,0.5],[2097,40,16,0.5],[2097,51,16,0.5],[2113,40,16,0.5],[2113,51,32,0.5],[2129,41,16,0.5],[2145,40,16,0.5],[2145,51,16,0.5],[2161,40,16,0.5],[2161,51,32,0.5],[2177,41,16,0.5],[2193,40,16,0.5],[2193,51,16,0.5],[2209,41,16,0.5],[2209,51,32,0.5],[2239,41,13,0.5],[2241,51,16,0.5],[2257,40,16,0.5],[2257,51,32,0.5],[2273,41,16,0.5],[2289,41,16,0.5],[2289,51,16,0.5],[2305,41,16,0.5],[2305,51,32,0.5],[2337,37,16,0.5],[2337,51,16,0.5],[2353,51,32,0.5],[2385,37,16,0.5],[2385,51,16,0.5],[2401,51,32,0.5],[2433,41,16,0.5],[2433,51,16,0.5],[2449,41,16,0.5],[2449,51,32,0.5],[2481,51,16,0.5],[2497,41,16,0.5],[2497,51,32,0.5],[2529,40,16,0.5],[2529,51,16,0.5],[2545,51,32,0.5],[2577,41,16,0.5],[2577,51,16,0.5],[2593,41,16,0.5],[2593,51,32,0.5],[2625,40,16,0.5],[2625,51,16,0.5],[2641,41,16,0.5],[2641,51,32,0.5],[2673,51,16,0.5],[2689,41,16,0.5],[2689,51,32,0.5],[2721,41,16,0.5],[2721,51,16,0.5],[2737,51,32,0.5],[2769,41,16,0.5],[2769,51,16,0.5],[2785,41,16,0.5],[2785,51,32,0.5],[2817,40,16,0.5],[2817,51,16,0.5],[2833,40,16,0.5],[2833,51,32,0.5],[2849,41,16,0.5],[2865,41,16,0.5],[2865,51,16,0.5],[2881,41,16,0.5],[2881,51,32,0.5],[2913,40,16,0.5],[2913,51,16,0.5],[2929,51,32,0.5],[2961,40,16,0.5],[2961,51,16,0.5],[2977,38,16,0.5],[2977,46,16,0.5],[2977,51,32,0.5],[3007,37,16,0.5],[3009,51,16,0.5],[3025,37,16,0.5],[3025,51,32,0.5],[3057,37,16,0.5],[3057,51,16,0.5],[3073,41,16,0.5],[3073,51,32,0.5],[3105,37,16,0.5],[3105,51,16,0.5],[3121,51,32,0.5],[3153,37,16,0.5],[3153,51,16,0.5],[3169,41,16,0.5],[3169,51,32,0.5],[3201,51,16,0.5],[3217,51,32,0.5],[3249,41,16,0.5],[3249,51,16,0.5],[3265,37,16,0.5],[3265,51,32,0.5],[3297,41,16,0.5],[3297,51,16,0.5],[3313,51,32,0.5],[3345,40,16,0.5],[3345,51,16,0.5],[3361,41,16,0.5],[3361,51,32,0.5],[3393,41,16,0.5],[3393,51,16,0.5],[3409,41,16,0.5],[3409,46,48,0.5],[3409,51,32,0.5],[3441,51,16,0.5],[3457,51,32,0.5],[3489,51,16,0.5],[3505,40,16,0.5],[3505,51,32,0.5],[3521,40,16,0.5],[3537,40,16,0.5],[3537,51,16,0.5],[3553,40,16,0.5],[3553,46,16,0.5],[3553,51,32,0.5],[3569,42,16,0.5],[3585,40,16,0.5],[3585,51,16,0.5],[3601,41,16,0.5],[3601,51,32,0.5],[3617,40,16,0.5],[3617,46,16,0.5],[3633,42,16,0.5],[3633,51,16,0.5],[3649,41,16,0.5],[3649,51,32,0.5],[3665,40,16,0.5],[3681,40,16,0.5],[3681,46,16,0.5],[3681,51,16,0.5],[3697,42,16,0.5],[3697,51,32,0.5],[3713,40,16,0.5],[3729,40,16,0.5],[3729,51,16,0.5],[3745,41,16,0.5],[3745,46,16,0.5],[3745,51,32,0.5],[3761,42,16,0.5],[3777,41,16,0.5],[3777,51,16,0.5],[3793,40,16,0.5],[3793,51,32,0.5],[3809,40,16,0.5],[3825,41,16,0.5],[3825,51,16,0.5],[3841,41,16,0.5],[3841,49,32,0.5],[3841,51,32,0.5],[3873,41,16,0.5],[3873,51,16,0.5],[3889,41,16,0.5],[3889,51,32,0.5],[3921,40,16,0.5],[3921,51,16,0.5],[3937,51,32,0.5],[3969,41,16,0.5],[3969,51,16,0.5],[3985,40,16,0.5],[3985,51,32,0.5],[4017,51,16,0.5],[4033,51,32,0.5],[4033,40,16,0.5],[4065,40,16,0.5],[4065,51,16,0.5],[4081,41,16,0.5],[4081,51,32,0.5],[4113,40,16,0.5],[4113,51,16,0.5],[4129,40,16,0.5],[4129,51,32,0.5],[4160,41,16,0.5],[4161,51,16,0.5],[4177,41,16,0.5],[4177,51,32,0.5],[4209,51,16,0.5],[4225,40,16,0.5],[4225,51,32,0.5],[4241,41,16,0.5],[4257,41,16,0.5],[4257,51,16,0.5],[4273,40,16,0.5],[4273,51,32,0.5],[4305,40,16,0.5],[4305,51,16,0.5],[4321,41,16,0.5],[4321,51,32,0.5],[4337,41,16,0.5],[4353,40,16,0.5],[4353,51,16,0.5],[4369,51,32,0.5],[4385,40,16,0.5],[4401,41,16,0.5],[4401,51,16,0.5],[4417,41,16,0.5],[4417,51,32,0.5],[4433,40,16,0.5],[4449,51,16,0.5],[4465,40,16,0.5],[4465,51,32,0.5],[4481,41,16,0.5],[4497,41,16,0.5],[4497,51,16,0.5],[4513,40,16,0.5],[4513,46,16,0.5],[4513,51,32,0.5],[4529,38,16,0.5],[4545,37,16,0.5],[4545,51,16,0.5],[4561,38,16,0.5],[4561,51,32,0.5],[4577,37,16,0.5],[4593,37,16,0.5],[4593,51,16,0.5],[4609,41,16,0.5],[4609,51,32,0.5],[4641,37,16,0.5],[4641,51,16,0.5],[4657,40,16,0.5],[4657,51,32,0.5],[4689,41,16,0.5],[4689,51,16,0.5],[4705,51,32,0.5],[4737,41,16,0.5],[4737,51,16,0.5],[4753,37,16,0.5],[4753,51,32,0.5],[4785,40,16,0.5],[4785,51,16,0.5],[4801,41,16,0.5],[4801,51,32,0.5],[4833,40,16,0.5],[4833,51,16,0.5],[4849,41,16,0.5],[4849,51,32,0.5],[4881,51,16,0.5],[4897,37,16,0.5],[4897,51,32,0.5],[4929,41,16,0.5],[4929,51,16,0.5],[4945,40,16,0.5],[4945,51,32,0.5],[4977,41,16,0.5],[4977,51,16,0.5],[4993,51,32,0.5],[4993,37,16,0.5],[5009,40,16,0.5],[5025,40,16,0.5],[5041,40,16,0.5],[5057,40,16,0.5],[5073,40,16,0.5],[5089,40,16,0.5],[5121,40,16,0.5],[5153,40,16,0.5],[5185,40,16,0.5],[5217,41,16,0.5],[5249,41,16,0.5],[5281,41,16,0.5],[5313,40,16,0.5],[5329,40,16,0.5],[5329,41,16,0.5],[5361,40,16,0.5],[5361,46,16,0.5],[5377,41,16,0.5],[5377,42,16,0.5],[5409,37,16,0.5],[5409,42,16,0.5],[5425,42,32,0.5],[5457,37,16,0.5],[5457,46,16,0.5],[5473,42,32,0.5],[5505,41,16,0.5],[5505,42,16,0.5],[5521,41,16,0.5],[5521,42,32,0.5],[5553,46,16,0.5],[5569,41,16,0.5],[5569,42,32,0.5],[5601,40,16,0.5],[5601,42,16,0.5],[5617,42,32,0.5],[5649,40,16,0.5],[5649,46,16,0.5],[5665,42,32,0.5],[5697,40,16,0.5],[5697,42,16,0.5],[5713,40,16,0.5],[5713,42,32,0.5],[5745,46,16,0.5],[5761,41,16,0.5],[5761,42,32,0.5],[5793,40,16,0.5],[5793,42,16,0.5],[5809,42,32,0.5],[5841,41,16,0.5],[5841,46,16,0.5],[5857,41,16,0.5],[5857,42,32,0.5],[5889,40,16,0.5],[5889,42,16,0.5],[5905,42,32,0.5],[5937,40,16,0.5],[5937,46,16,0.5],[5953,41,16,0.5],[5953,42,32,0.5],[5985,40,16,0.5],[6001,40,16,0.5],[6033,41,16,0.5],[6033,46,16,0.5],[6049,40,16,0.5],[6049,41,16,0.5],[6049,42,16,0.5],[6065,40,16,0.5],[6081,40,16,0.5],[6097,40,16,0.5],[6129,40,16,0.5]],"drums/house":[[1,41,192,0.78],[49,46,48,0.78],[97,38,48,0.78],[145,46,48,0.77],[193,41,192,0.78],[241,46,48,0.78],[289,38,48,0.78],[337,46,48,0.77],[385,41,48,0.78],[457,41,48,0.78],[529,41,48,0.78],[721,48,16,0.78],[737,47,16,0.78],[753,45,16,0.78],[769,41,192,0.78],[817,46,48,0.78],[865,38,48,0.78],[913,46,48,0.77],[961,41,192,0.78],[1009,46,48,0.78],[1057,38,48,0.78],[1105,46,48,0.77],[1153,41,72,0.78],[1201,37,24,0.77],[1225,41,72,0.78],[1273,37,24,0.77],[1297,41,48,0.78],[1393,41,48,0.01],[1441,41,48,0.01],[1489,37,16,0.76],[1505,37,16,0.76],[1521,37,16,0.76],[1537,41,192,0.78],[1585,46,48,0.78],[1633,38,48,0.78],[1681,46,48,0.77],[1729,41,192,0.78],[1777,46,48,0.78],[1825,38,48,0.78],[1873,46,48,0.77],[1921,37,48,0.78],[1921,41,48,0.78],[1993,37,48,0.78],[1993,41,48,0.78],[2065,37,48,0.78],[2065,41,48,0.78],[2257,48,16,0.78],[2273,47,16,0.78],[2289,45,16,0.78],[2305,41,192,0.78],[2353,46,48,0.78],[2401,38,48,0.78],[2449,46,48,0.77],[2497,41,192,0.78],[2545,46,48,0.78],[2593,38,48,0.78],[2641,46,48,0.77],[2689,38,72,0.78],[2689,39,72,0.78],[2689,41,72,0.78],[2737,37,24,0.77],[2761,38,72,0.78],[2761,39,72,0.78],[2761,41,72,0.78],[2809,37,24,0.77],[2833,38,48,0.78],[2833,39,48,0.78],[2833,41,48,0.78],[2881,41,96,0.75],[2881,50,16,0.76],[2977,41,96,0.75],[3025,38,16,0.76],[3041,38,16,0.76],[3057,38,16,0.76]],"melodies/lead":[[1,73,31,0.78],[32,69,17,0.78],[49,73,31,0.78],[80,86,17,0.78],[97,84,48,0.78],[145,82,48,0.78],[193,73,31,0.78],[224,71,17,0.78],[241,73,31,0.78],[272,82,17,0.78],[289,79,48,0.78],[337,77,48,0.78],[385,66,48,0.78],[457,66,48,0.78],[529,66,48,0.78],[769,64,31,0.78],[800,60,17,0.78],[817,64,31,0.78],[848,77,17,0.78],[865,79,48,0.78],[944,64,17,0.78],[961,69,31,0.78],[992,71,17,0.78],[1009,77,31,0.78],[1040,79,17,0.78],[1057,77,24,0.78],[1088,79,17,0.78],[1105,82,31,0.78],[1136,84,17,0.78],[1153,86,48,0.78],[1225,86,48,0.78],[1297,86,72,0.78],[1537,73,31,0.78],[1568,69,17,0.78],[1585,73,31,0.78],[1616,86,17,0.78],[1633,84,48,0.78],[1681,82,48,0.78],[1729,73,31,0.78],[1760,71,17,0.78],[1777,73,31,0.78],[1808,82,17,0.78],[1825,79,48,0.78],[1873,77,16,0.86],[1889,79,16,0.86],[1904,77,17,0.78],[1921,66,48,0.78],[1993,66,48,0.78],[2065,66,48,0.78],[2288,64,17,0.76],[2305,66,31,0.78],[2336,64,17,0.78],[2353,66,31,0.78],[2384,77,17,0.78],[2401,79,31,0.78],[2432,66,48,0.78],[2480,64,48,0.78],[2528,60,17,0.78],[2545,64,31,0.78],[2576,86,17,0.78],[2593,82,31,0.78],[2641,69,31,0.78],[2672,71,17,0.78],[2689,73,48,0.78],[2761,73,48,0.78],[2833,73,72,0.78]],"tidbits/skank":[[49,73,48,0.85],[49,86,48,0.85],[49,101,48,0.85],[145,73,48,0.85],[145,86,48,0.85],[145,101,48,0.85],[241,73,48,0.85],[241,86,48,0.85],[241,101,48,0.85],[337,73,48,0.85],[337,86,48,0.85],[337,101,48,0.85],[433,66,32,0.84],[433,88,32,0.85],[433,99,32,0.85],[505,66,32,0.84],[505,88,32,0.85],[505,99,32,0.85],[577,55,32,0.85],[577,66,32,0.85],[577,77,32,0.85],[817,71,48,0.85],[817,86,48,0.85],[817,99,48,0.85],[913,71,48,0.85],[913,86,48,0.85],[913,99,48,0.85],[1009,71,48,0.85],[1009,86,48,0.85],[1009,99,48,0.85],[1105,71,48,0.85],[1105,86,48,0.85],[1105,99,48,0.85],[1201,73,48,0.84],[1201,79,48,0.84],[1201,86,48,0.84],[1201,105,48,0.84],[1273,73,48,0.84],[1273,79,48,0.84],[1273,86,48,0.84],[1273,105,48,0.84],[1345,79,48,0.84],[1345,99,48,0.84]],"tidbits/camel_slide":[[145,87,128,0.86],[209,86,160,0.86],[337,78,53,0.86],[427,77,22,0.85],[449,79,16,0.85],[465,83,16,0.85],[481,77,16,0.85],[849,73,160,0.85],[929,71,96,0.85],[1057,65,96,0.85],[1137,64,352,0.85]]};
+function createEngine(random=Math.random,best=0) {
+  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)), mod=(x,n)=>((x%n)+n)%n;
+  const stages=[
+    ["card","The crew is planning to pull off\nthe heist of the century…"],
+    ["cut",1],["card","The following night, the crew park\ntheir van down the street from the bank."],
+    ["card","REACH THE SKYLIGHT\nMove: ← →    Climb: ↑ ↓\nA: jump / interact"],
+    ["outside","Reach the skylight"],
+    ["card","CUT THE GLASS\nDrag the crank in one direction.\nComplete one smooth revolution."],
+    ["glass","Cut the glass"],
+    ["card","“Alright, we have a way in.\nTime to deactivate the security systems.”"],
+    ["cut",2],["card","TUNE THE RADAR\nDrag the crank to align the waves.\n↑ ↓ changes amplitude."],
+    ["radar","Tune the radar"],
+    ["card","“The security systems are deactivated.\nBegin your descent.”"],
+    ["cut",3],["card","RAPPEL INTO THE BANK\nTurn the crank clockwise steadily.\nDo not descend too quickly."],
+    ["rappel","Rappel down"],
+    ["card","REACH THE VAULT\n← → to move. A to jump.\nPress A beside the vault."],
+    ["inside","Reach the vault"],
+    ["card","CRACK THE LOCK\nFollow the arrow. Find the target zone.\nHold the shown D-pad + tap A or B."],
+    ["safe","Crack the safe"],
+    ["cut",4],["card","ESCAPE THE HEIST\nDrag the crank or use ↑ ↓ to steer.\nAvoid traffic for ten seconds."],
+    ["escape","Escape the van"],["cut",5]
+  ];
+  const game={state:"credits",stage:-1,score:0,best,level:0,angle:0,age:0,data:{},results:[],events:[],stages};
+  const emit=(type,value)=>game.events.push({type,value});
+  const set=(state,data={})=>{game.state=state;game.age=0;game.data=data;emit("state",state)};
+  const integer=(a,b)=>a+Math.floor(random()*(b-a+1));
+  const target=(dir=1)=>({low:integer(0,359),dir,dpad:["up","down","left","right"][integer(0,3)],face:["a","b"][integer(0,1)],directionOK:false});
+  function wave(){const lanes=[20,100,180];lanes.splice(integer(0,2),1);return lanes.map(y=>({x:400,y}));}
+  function next(){
+    game.stage++;
+    if(game.stage>=stages.length){game.best=Math.max(game.best,game.score);emit("save",game.best);set("success");return;}
+    const [kind,value]=stages[game.stage];
+    switch(kind){
+      case "outside":case "inside":set(kind,{x:100,y:kind==="outside"?630:404,v:0,ground:true,roof:false,ladder:false,cool:0,facing:1,anim:"idle",frame:0,prompt:false});break;
+      case "glass":set(kind,{elapsed:0,limit:12,total:0,dir:0,previous:0,stopped:0,trail:[]});break;
+      case "radar":set(kind,{elapsed:0,limit:20,amp:10,targetAmp:integer(2,27),offset:integer(22,333),phase:0});break;
+      case "rappel":set(kind,{elapsed:0,limit:35,y:8});break;
+      case "safe":set(kind,{elapsed:0,limit:60,cracks:0,...target(random()<.5?1:-1)});break;
+      case "escape":set(kind,{elapsed:0,limit:10,y:75,cars:wave()});break;
+      default:set(kind,{value});
+    }
+  }
+  function finish(ok,points,reason=""){
+    if(game.state==="result")return;
+    const name=game.state;
+    points=Math.max(0,Math.round(points||0));game.score+=points;
+    game.results.push({name,points,ok});
+    emit("sfx",ok?"win":"lose");
+    set("result",{ok,points,reason,name});
+  }
+  function reset(){game.score=0;game.results=[];game.stage=-1;set("credits")}
+  function start(){game.score=0;game.results=[];game.stage=-1;set("transition")}
+  function update(dt,input={}){
+    dt=clamp(dt,0,0.1);game.age+=dt;
+    const d=game.data, k=input.held||{},p=input.pressed||{},delta=input.delta||0;
+    game.angle=mod(game.angle+delta,360);
+    const a=p.a, b=p.b, frames=dt*30;
+    if(game.state==="credits"){if(a||game.age>=3)set("menu");return;}
+    if(game.state==="menu"){if(a){game.level=0;set("select");}return;}
+    if(game.state==="select"){if(p.left)game.level=mod(game.level-1,5);if(p.right)game.level=mod(game.level+1,5);if(b)set("menu");else if(a&&game.level===0)start();else if(a)emit("sfx","click");return;}
+    if(game.state==="transition"){if(game.age>1.1||a)next();return;}
+    if(game.state==="card"||game.state==="cut"){if(a&&game.age>.12)next();return;}
+    if(game.state==="success"||game.state==="failure"){if(a)reset();return;}
+    if(game.state==="result"){
+      if(game.age>=1.6&&(a||game.age>=2.4)){
+        if(d.ok)next();else {game.best=Math.max(game.best,game.score);emit("save",game.best);set("failure",{reason:d.reason});}
+      }return;
+    }
+    if(game.state==="outside"||game.state==="inside"){
+      const out=game.state==="outside", maxX=out?1504:1104;
+      const geom=out?[[270,684,270],[685,722,231],[868,1095,196],[1096,1599,227],[0,1600,726]]:[[0,1200,500]];
+      const move=(k.right?1:0)-(k.left?1:0); if(move)d.facing=move;
+      d.cool=Math.max(0,d.cool-dt);
+      const center=d.x+48, feet=d.y+96;
+      d.prompt=out?center>=1210&&center<=1516&&feet>=199&&feet<=275:center>=1098&&center<=1200&&feet>=328;
+      if(d.prompt&&a){emit("sfx","win");next();return;}
+      if(out&&!d.ladder&&d.cool===0&&(k.up||k.down)&&center>=333&&center<=425&&feet>=265&&feet<=740){d.ladder=true;d.v=0;d.x=331;}
+      if(d.ladder){
+        d.anim="climb";d.frame+=frames;d.y+=((k.down?1:0)-(k.up?1:0))*3*frames;
+        if(d.y<=174){d.y=174;d.ground=true;d.roof=true;d.ladder=false;d.cool=.3;}
+        else if(d.y>=630){d.y=630;d.ground=true;d.roof=false;d.ladder=false;d.cool=.3;}
+        else if(a){d.ladder=false;d.cool=.3;d.ground=false;d.v=-3;}
+        return;
+      }
+      if(a&&d.ground){d.v=out?-10.5:-9;d.ground=false;emit("sfx","jump");}
+      const prev=d.y+96;d.x=clamp(d.x+move*5*frames,0,maxX);
+      d.v=Math.min(10,d.v+.45*frames);d.y+=d.v*frames;d.ground=false;
+      const foot=d.x+48;
+      if(d.v>=0){const landing=geom.filter(([l,r,y])=>foot+16>l&&foot-16<r&&prev<=y+.01&&d.y+96>=y).sort((x,y)=>x[2]-y[2])[0];
+        if(landing){const y=landing[2];if(out&&y===726&&d.roof){finish(false,0,"Fell from the roof");return;}d.y=y-96;d.v=0;d.ground=true;d.roof=out&&y<726;}}
+      const anim=d.ground?(move?"walk":"idle"):(d.v>2?"fall":"jump");if(anim!==d.anim){d.frame=0;d.anim=anim;}else d.frame+=frames;
+      return;
+    }
+    d.elapsed+=dt; const left=Math.max(0,Math.ceil(d.limit-d.elapsed));
+    if(game.state==="escape"){
+      if(d.elapsed>=d.limit){finish(true,15,"Clean getaway");return;}
+      d.y=clamp(d.y+delta/4+((k.down?1:0)-(k.up?1:0))*4*frames,-14,176);
+      if(d.elapsed>1.33){for(const car of d.cars){car.x-=10*frames;if(d.y+35>car.y+5&&d.y+5<car.y+45&&10+42>car.x+4&&10<car.x+90){finish(false,Math.floor(d.elapsed),"Crashed");return;}}if(d.cars.every(c=>c.x< -100))d.cars=wave();}
+      return;
+    }
+    if(d.elapsed>=d.limit){finish(false,0,"Time ran out");return;}
+    if(game.state==="glass"){
+      const speed=dt?delta/frames:0;
+      if(Math.abs(delta)>.06){
+        if(!d.dir)d.dir=Math.sign(delta);
+        if(d.total>10&&(delta*d.dir< -2||Math.abs(speed-d.previous)>18)){finish(false,1,"The glass shattered");return;}
+        d.total=Math.max(0,d.total+delta*d.dir);d.stopped=0;d.trail.push(game.angle);if(d.trail.length>1200)d.trail.shift();
+        if(d.total>=360){finish(true,left,"Glass cut");return;}
+      }else if(d.total>10){d.stopped+=dt;if(d.stopped>1){finish(false,1,"The glass shattered");return;}}
+      d.previous=speed;
+    }else if(game.state==="radar"){
+      if(p.up)d.amp=clamp(d.amp+1,-27,27);if(p.down)d.amp=clamp(d.amp-1,-27,27);
+      d.phase=mod(game.angle+d.offset,360);
+      const phase=mod(d.phase+(d.amp<0?180:0),360);
+      if(Math.min(phase,360-phase)<17.8&&Math.abs(d.amp)===d.targetAmp){finish(true,4+left,"Signal aligned");return;}
+    }else if(game.state==="rappel"){
+      const speed=frames?delta/frames:0;
+      if(speed>=15){finish(false,0,"Descended too quickly");return;}
+      d.y=clamp(d.y+delta/6,8,175);
+      if(d.y>=175){finish(true,5+left,"Safe landing");return;}
+    }else if(game.state==="safe"){
+      if(delta*d.dir>.06)d.directionOK=true;
+      if(delta*d.dir<-.06)d.directionOK=false;
+      d.inSpot=mod(game.angle-d.low,360)<=80&&d.directionOK;
+      if(d.inSpot&&k[d.dpad]&&p[d.face]){
+        d.cracks++;emit("sfx","click");if(d.cracks>=3){finish(true,left,"Safe cracked");return;}
+        Object.assign(d,target(-d.dir));
+      }
+    }
+  }
+  return {game,update,finish,next,reset,start,clamp,mod};
+}
+function browserMain(){
+  "use strict";
+  const $=id=>document.getElementById(id), canvas=$("screen"),ctx=canvas.getContext("2d");
+  const readBest=()=>{try{return Math.max(0,Number(localStorage.getItem("bank-heist-best-v1"))||0)}catch{return 0}};
+  const {game,update,clamp,mod}=createEngine(Math.random,readBest());
+  const imgs={},paths=["titleVan_spr","textCardBackground_spr","lockedLevelCard_spr","level1part1_spr","level1part5_spr","playerIdle_spr","playerIdleL_spr","playerWalking_spr","playerWalkingL_spr","playerClimb_spr","playerJump_spr","playerJumpL_spr","playerFall_spr",...Array.from({length:5},(_,i)=>"cutScene"+(i+1)+"_spr"),"glass_game/glass_game","glass_game/glass_game_glove","glass_game/glass_game_fail","radar_game/radar_bg","radar_game/radar_hand","rappel_game/rappel_game","rappel_game/rappel_game_player","rappel_game/rappel_game_player_lose",...["safe_game_handc","safe_game_handc2","safe_game_handcc","safe_game_handcc2","safe_game_win","a","b","up","down","left","right","c","cc"].map(s=>"safe_game/"+s),...["road_game_f1","road_game_f2","road_game_f3","road_game_f4","road_game_player","road_game_car"].map(s=>"escape_game/"+s)];
+  let loaded=0, failed=0,ready=false;
+  Promise.all(paths.map(path=>new Promise(resolve=>{let image=new Image();imgs[path]=image;image.onload=()=>{loaded++;resolve()};image.onerror=()=>{failed++;resolve()};image.src="../images/"+path+".png";}))).then(()=>{ready=true;$("assetstatus").textContent=failed?`${failed} art assets failed to load. Open web/index.html inside the full repository.`:"Original art loaded · Ready";});
+  const held={},pressed={}; let delta=0,pointer=null,lastAngle=0;
+  const crank=$("crank");
+  const audio={ac:null,master:null,songBus:null,music:-1,events:[],cursor:0,base:0,duration:0,muted:false};
+  function initAudio(){if(audio.ac){if(audio.ac.state==="suspended")audio.ac.resume().catch(()=>{});return;}try{const C=window.AudioContext||window.webkitAudioContext;audio.ac=new C();audio.master=audio.ac.createGain();audio.master.gain.value=audio.muted?0:.45;audio.master.connect(audio.ac.destination);audio.ac.resume().catch(()=>{});}catch{}}
+  function tone(freq,time,len,vol,type="sine",dest=audio.master,endFreq=null){
+    const ac=audio.ac;if(!ac||!dest)return;const osc=ac.createOscillator(),gain=ac.createGain();osc.type=type;osc.frequency.setValueAtTime(Math.max(20,freq),time);if(endFreq)osc.frequency.exponentialRampToValueAtTime(endFreq,time+len);
+    gain.gain.setValueAtTime(.0001,time);gain.gain.exponentialRampToValueAtTime(Math.max(.0002,vol),time+.008);gain.gain.exponentialRampToValueAtTime(.0001,time+Math.max(.02,len));osc.connect(gain);gain.connect(dest);osc.start(time);osc.stop(time+Math.max(.025,len)+.02);
+  }
+  function noise(time,len,vol,dest=audio.master,frequency=4500){
+    const ac=audio.ac;if(!ac||!dest)return;const buf=ac.createBuffer(1,Math.max(1,Math.floor(ac.sampleRate*len)),ac.sampleRate),arr=buf.getChannelData(0);for(let i=0;i<arr.length;i++)arr[i]=Math.random()*2-1;
+    const source=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();source.buffer=buf;f.type="bandpass";f.frequency.value=frequency;g.gain.setValueAtTime(vol,time);g.gain.exponentialRampToValueAtTime(.0001,time+len);source.connect(f);f.connect(g);g.connect(dest);source.start(time);
+  }
+  function sfx(name){if(!audio.ac)return;const t=audio.ac.currentTime;if(name==="win"){[440,550,660].forEach((f,i)=>tone(f,t+i*.085,.28,.1,"triangle"));}else if(name==="lose"){noise(t,.22,.20,audio.master,2900);tone(130,t,.35,.1,"triangle",audio.master,45);}else if(name==="jump")tone(220,t,.14,.05,"square",audio.master,440);else noise(t,.035,.10,audio.master,2200);}
+  function stopMusic(){if(audio.songBus){audio.songBus.disconnect();audio.songBus=null;}audio.music=-1;audio.events=[];}
+  function playMusic(index){
+    if(!audio.ac||audio.music===index)return;stopMusic();if(index<0)return;
+    const configs=[["bass/walking","drums/swing"],["bass/hopping","drums/house","melodies/lead"],["bass/hopping","drums/house","tidbits/skank","tidbits/camel_slide"],["bass/walking","drums/swing","tidbits/skank"]];
+    const unit=60/(index===3?87.5:175)/48;audio.events=configs[index].flatMap(track=>(MUSIC[track]||[]).map(([step,n,len,v])=>({t:(step-1)*unit,n,len:len*unit,v,track}))).sort((a,b)=>a.t-b.t);
+    if(!audio.events.length)return;audio.music=index;audio.duration=Math.max(...audio.events.map(e=>e.t+e.len));audio.cursor=0;audio.base=audio.ac.currentTime+.04;audio.songBus=audio.ac.createGain();audio.songBus.gain.value=.30;audio.songBus.connect(audio.master);
+  }
+  function tickMusic(){
+    if(!audio.ac||!audio.songBus||!audio.events.length)return;
+    const now=audio.ac.currentTime;
+    if(now>audio.base+audio.duration+1){audio.base=now;audio.cursor=0;}
+    while(audio.cursor<audio.events.length&&audio.base+audio.events[audio.cursor].t<now+.14){
+      const e=audio.events[audio.cursor++], t=Math.max(now,audio.base+e.t), bus=audio.songBus;
+      if(e.track.startsWith("drums")){if([35,36,41].includes(e.n))tone(105,t,.12,.19*e.v,"sine",bus,42);else noise(t,([46,48,51].includes(e.n)?.13:.055),.11*e.v,bus,[46,48,51].includes(e.n)?7400:2300);}
+      else {const bass=e.track.startsWith("bass"), f=440*2**((e.n-69+13)/22)*(bass?.5:1);tone(f,t,Math.min(1.2,Math.max(.045,e.len*.8)),e.v*(bass?.16:.075),bass?"triangle":"sine",bus);}
+    }
+    if(audio.cursor>=audio.events.length&&now+.14>=audio.base+audio.duration){audio.base+=audio.duration;audio.cursor=0;}
+  }
+  function syncMusic(){let ix=-1;if(game.state==="select"||game.state==="transition"||game.stage>=0&&game.stage<4)ix=0;if(game.stage>=4&&game.stage<10)ix=1;if(game.stage>=10&&game.stage<12)ix=-1;if(game.stage>=12&&game.stage<21)ix=3;if(game.stage>=21)ix=2;if(["credits","menu","success","failure"].includes(game.state))ix=-1;playMusic(ix);}
+  $("mute").onclick=()=>{initAudio();audio.muted=!audio.muted;if(audio.master)audio.master.gain.value=audio.muted?0:.45;$("mute").textContent=audio.muted?"Sound off":"Sound on";};
+  function keyDown(key){initAudio();if(!held[key])pressed[key]=true;held[key]=true;}
+  function keyUp(key){delete held[key];}
+  const mapping={ArrowUp:"up",ArrowDown:"down",ArrowLeft:"left",ArrowRight:"right",KeyZ:"a",KeyX:"b",Space:"a",Enter:"a",KeyQ:"ccw",KeyE:"cw",KeyW:"up",KeyS:"down",KeyA:"left",KeyD:"right"};
+  addEventListener("keydown",e=>{const k=mapping[e.code];if(!k||e.target.tagName==="BUTTON"&&(e.code==="Enter"||e.code==="Space"))return;e.preventDefault();if(!e.repeat)keyDown(k);else if(game.state==="radar"&&(k==="up"||k==="down"))pressed[k]=true;});
+  addEventListener("keyup",e=>{const k=mapping[e.code];if(k){e.preventDefault();keyUp(k);}});
+  function angleAt(e){const r=crank.getBoundingClientRect();return Math.atan2(e.clientX-r.left-r.width/2,-(e.clientY-r.top-r.height/2))*180/Math.PI;}
+  crank.addEventListener("pointerdown",e=>{if(pointer!==null)return;initAudio();pointer=e.pointerId;lastAngle=angleAt(e);crank.setPointerCapture(pointer);crank.classList.add("dragging");e.preventDefault();});
+  crank.addEventListener("pointermove",e=>{if(e.pointerId!==pointer)return;const r=crank.getBoundingClientRect();if(Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)<r.width*.10)return;const a=angleAt(e);delta+=mod(a-lastAngle+180,360)-180;lastAngle=a;});
+  function release(e){if(e.pointerId!==pointer)return;pointer=null;crank.classList.remove("dragging");}
+  for(const e of ["pointerup","pointercancel","lostpointercapture"])crank.addEventListener(e,release);
+  crank.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();e.stopPropagation();initAudio();delta+=e.key==="ArrowRight"?6:-6;}});
+  document.querySelectorAll("[data-key]").forEach(btn=>{const key=btn.dataset.key;btn.addEventListener("pointerdown",e=>{e.preventDefault();btn.setPointerCapture(e.pointerId);keyDown(key);});for(const name of ["pointerup","pointercancel","lostpointercapture"])btn.addEventListener(name,()=>keyUp(key));btn.addEventListener("click",e=>{if(e.detail===0){keyDown(key);keyUp(key);}});});
+  function clearInput(){for(const k of Object.keys(held))delete held[k];for(const k of Object.keys(pressed))delete pressed[k];delta=0;pointer=null;crank.classList.remove("dragging");}
+  addEventListener("blur",clearInput);document.addEventListener("visibilitychange",()=>{if(document.hidden){clearInput();if(audio.ac)audio.ac.suspend().catch(()=>{});}else if(audio.ac)audio.ac.resume().catch(()=>{});});
+  function image(p,x=0,y=0,w,h){const im=imgs[p];if(im?.complete&&im.naturalWidth){ctx.drawImage(im,x,y,w??im.naturalWidth,h??im.naturalHeight);return true;}return false;}
+  function rect(x,y,w,h,c="#111"){ctx.fillStyle=c;ctx.fillRect(x,y,w,h);}
+  function text(t,x=200,y=120,size=16,align="center",color="#121411"){ctx.fillStyle=color;ctx.font=`bold ${size}px monospace`;ctx.textAlign=align;ctx.textBaseline="middle";String(t).split("\n").forEach((l,i)=>ctx.fillText(l,x,y+i*(size+5),380));}
+  function panel(t,y=24){rect(6,y-12,388,25,"#e6e6ce");text(t,200,y,13);}
+  function bar(value,max,x=15,y=12,w=100){rect(x,y,w,8,"#ddd");rect(x,y,clamp(value/max,0,1)*w,8,"#111");}
+  function line(x1,y1,x2,y2,c="#111",width=1){ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.strokeStyle=c;ctx.lineWidth=width;ctx.stroke();}
+  function circle(x,y,r,c="#111",fill=false){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.strokeStyle=c;ctx.fillStyle=c;fill?ctx.fill():ctx.stroke();}
+  function timer(d){rect(285,3,112,22,"#e6e6ce");text(`TIME ${Math.max(0,Math.ceil(d.limit-d.elapsed))}`,341,14,14);}
+  function titleVan(x,y){const im=imgs.titleVan_spr;if(im?.naturalWidth){const frame=Math.floor(game.age*6)%4;ctx.drawImage(im,frame*128,0,128,128,x,y,128,128);}else{rect(x+12,y+42,103,50);circle(x+30,y+93,13,"#111",true);circle(x+98,y+93,13,"#111",true);}}
+  function drawPlatform(out,d){
+    const worldW=out?1600:1200,worldH=out?800:600, cx=clamp(d.x+48-200,0,worldW-400),cy=clamp(d.y+48-120,0,worldH-240);
+    if(!image(out?"level1part1_spr":"level1part5_spr",-cx,-cy)){const geo=out?[[0,1600,726],[270,684,270],[685,722,231],[868,1095,196],[1096,1599,227]]:[[0,1200,500]];geo.forEach(([l,r,y])=>rect(l-cx,y-cy,r-l,7));if(out){for(let y=279;y<726;y+=15)line(345-cx,y-cy,413-cx,y-cy);line(345-cx,279-cy,345-cx,726-cy);line(413-cx,279-cy,413-cx,726-cy);rect(1234-cx,213-cy,258,14,"#777");}else rect(1110-cx,340-cy,80,160,"#777");}
+    const base={idle:"playerIdle",walk:"playerWalking",climb:"playerClimb",jump:"playerJump",fall:"playerFall"}[d.anim]||"playerIdle";
+    const p=base+((d.facing<0&&["idle","walk","jump"].includes(d.anim))?"L":"")+"_spr", im=imgs[p];
+    if(im?.naturalWidth){const n=Math.max(1,Math.floor(im.naturalWidth/96)),f=Math.floor(d.frame/(d.anim==="walk"?4:6));ctx.drawImage(im,(["jump","fall"].includes(d.anim)?Math.min(f,n-1):f%n)*96,0,96,96,d.x-cx,d.y-cy+12,96,96);}else{circle(d.x+48-cx,d.y+32-cy,15,"#111",true);rect(d.x+36-cx,d.y+44-cy,24,45);}
+    if(d.prompt)panel("PRESS A TO INTERACT",215);else panel(out?(d.roof?"JUMP THE ROOF GAP →":"FIND THE LADDER ↑"):"REACH THE VAULT →",15);
+  }
+  function draw(){
+    ctx.imageSmoothingEnabled=false;rect(0,0,400,240,"#e6e6ce");const d=game.data,s=game.state;
+    if(!ready){text("LOADING BANK HEIST",200,100,20);bar(loaded+failed,paths.length,50,130,300);return;}
+    if(s==="credits"){text("MOONBEAM GAMES",200,85,25);text("Darryn · James · Robert",200,132,13);text("A / Z TO CONTINUE",200,205,12);}
+    else if(s==="menu"||s==="transition"){const offset=s==="transition"?game.age*250:0;text("BANK HEIST",200,35-offset,32);titleVan(136+offset,48);text("PRESS A TO START",200,202+offset,16);}
+    else if(s==="select"){image(game.level?"lockedLevelCard_spr":"textCardBackground_spr",0,0,400,240);text("SELECT JOB",200,26,17);text(game.level?"LEVEL "+(game.level+1):"BANK HEIST",200,83,26);text(game.level?"LOCKED":"LEVEL 1 · INFILTRATE THE BANK",200,115,13);text(game.level?"More jobs coming soon.":`HIGH SCORE ${game.best}`,200,148,15);panel("← → SELECT    A PLAY    B BACK",217);}
+    else if(s==="card"){image("textCardBackground_spr",0,0,400,240);text(d.value,200,65,15);panel("A / Z TO CONTINUE",215);}
+    else if(s==="cut"){const reveal=Math.min(400,game.age*720);ctx.save();ctx.beginPath();ctx.rect((400-reveal)/2,0,reveal,240);ctx.clip();image("cutScene"+d.value+"_spr",0,0,400,240);ctx.restore();panel("A TO CONTINUE",225);}
+    else if(s==="outside"||s==="inside")drawPlatform(s==="outside",d);
+    else if(s==="glass"){if(!image("glass_game/glass_game"))circle(200,120,102);for(const a of d.trail){const r=a*Math.PI/180;rect(200+Math.sin(r)*102,120-Math.cos(r)*102,2,2,"#fff");}const r=game.angle*Math.PI/180,x=200+Math.sin(r)*102,y=120-Math.cos(r)*102;const im=imgs["glass_game/glass_game_glove"];if(im?.naturalWidth){ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(r)*Math.PI/40);ctx.drawImage(im,-125,-9);ctx.restore();}else circle(x,y,7,"#111",true);bar(d.total,360);timer(d);}
+    else if(s==="radar"){image("radar_game/radar_bg");const r=game.angle*Math.PI/180;image("radar_game/radar_hand",254+Math.sin(r)*13-9,143-Math.cos(r)*14-11);function sine(amp,phase,c){ctx.beginPath();for(let x=0;x<=101;x++){const y=140+Math.sin((x/101*360+phase)*Math.PI/180)*amp;x?ctx.lineTo(90+x,y):ctx.moveTo(90+x,y);}ctx.strokeStyle=c;ctx.lineWidth=1.5;ctx.stroke();}sine(d.targetAmp,0,"#222");sine(d.amp,d.phase,"#eee");rect(4,4,174,25,"#e6e6ce");text(`AMP ${d.amp} / ${d.targetAmp}`,90,17,13);timer(d);}
+    else if(s==="rappel"){image("rappel_game/rappel_game");line(303,8,303,d.y);image("rappel_game/rappel_game_player",283,d.y);bar(d.y-8,167);timer(d);}
+    else if(s==="safe"){const moving=held.cw||held.ccw||pointer!==null;image("safe_game/safe_game_hand"+(d.dir>0?"c":"cc")+(moving?"2":""));image("safe_game/"+(d.dir>0?"c":"cc"));if(d.inSpot){image("safe_game/"+d.dpad,255,157);image("safe_game/"+d.face,340,170);panel(`HOLD ${d.dpad.toUpperCase()} + TAP ${d.face.toUpperCase()}`,219);}else panel(d.dir>0?"TURN CLOCKWISE →":"← TURN COUNTERCLOCKWISE",219);text(`${d.cracks}/3`,20,16,15,"left","#fff");timer(d);}
+    else if(s==="escape"){image("escape_game/road_game_f"+(Math.floor(d.elapsed*15)%4+1));if(d.elapsed>1.33)for(const car of d.cars){if(!image("escape_game/road_game_car",car.x,car.y))rect(car.x,car.y,90,45);}if(!image("escape_game/road_game_player",10,d.y))rect(10,d.y,42,35);timer(d);}
+    else if(s==="result"){
+      if(d.name==="glass"&&!d.ok&&d.reason!=="Time ran out")image("glass_game/glass_game_fail");if(d.name==="safe"&&d.ok)image("safe_game/safe_game_win");
+      rect(45,70,310,110,"#e6e6ce");ctx.strokeStyle="#111";ctx.strokeRect(45,70,310,110);text(d.ok?"SUCCESS":"FAILED",200,89,22);text(d.reason,200,119,14);text(`+${d.points} POINTS   TOTAL ${game.score}`,200,148,14);text("CONTINUING…",200,168,10);
+    }else if(s==="success"||s==="failure"){text(s==="success"?"LEVEL 1 COMPLETE!":"LEVEL 1 FAILED",200,34,22);text(`SCORE ${game.score}    BEST ${game.best}`,200,61,16);game.results.slice(-5).forEach((r,i)=>text(`${r.name.toUpperCase()}  ${r.points}`,200,87+i*21,13));panel("A TO PLAY AGAIN",215);}
+    $("stage").textContent=(game.stages[game.stage]?.[0]==="card"?"Briefing":game.stages[game.stage]?.[1]&&typeof game.stages[game.stage][1]==="string"?game.stages[game.stage][1]:s).toString().split("\n")[0];
+    $("score").textContent=String(game.score).padStart(3,"0");$("best").textContent=String(game.best).padStart(3,"0");$("arm").style.transform=`rotate(${game.angle}deg)`;$("degrees").textContent=`${Math.round(game.angle)%360}°`;
+  }
+  let previous=performance.now(),accumulator=0;const step=1/60;
+  function loop(now){
+    const elapsed=Math.min(.1,(now-previous)/1000);previous=now;if(!document.hidden&&ready){
+      accumulator+=elapsed;let count=Math.floor(accumulator/step);if(count){const distributed=delta/count;delta=0;
+        while(count--){let extra=((held.cw?1:0)-(held.ccw?1:0))*180*step;update(step,{held,pressed,delta:distributed+extra});for(const k of Object.keys(pressed))delete pressed[k];accumulator-=step;}
+      }
+      for(const e of game.events.splice(0)){if(e.type==="save"){try{localStorage.setItem("bank-heist-best-v1",String(e.value));}catch{}}if(e.type==="sfx")sfx(e.value);}
+      syncMusic();tickMusic();
+    }else accumulator=0;
+    draw();requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+}
+browserMain();</script></body></html>
